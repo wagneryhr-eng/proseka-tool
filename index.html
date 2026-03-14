@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>プロセカ周回ツール</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff66aa">
+    <style>
+        :root {
+            --primary: #ff66aa;
+            --secondary: #44ccff;
+            --mint: #33eecc;
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--gradient);
+            padding: 15px;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            background: #fff;
+            padding: 5px;
+            gap: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        nav button {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #888;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        nav button.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+            flex-grow: 1;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            color: #666;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--secondary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+        }
+
+        .btn-mint {
+            background: linear-gradient(135deg, var(--mint), var(--secondary));
+        }
+
+        .btn-danger {
+            background: #ff5555;
+            margin-top: 10px;
+        }
+
+        .result-display {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8faff;
+            border-radius: 15px;
+            border: 2px dashed var(--secondary);
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .counter-box {
+            text-align: center;
+        }
+
+        .counter-value {
+            font-size: 5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+        }
+
+        .message-box {
+            min-height: 50px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #ff8800;
+            font-size: 1.1rem;
+        }
+
+        .history-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .history-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #aaa;
+            padding: 40px 0;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 350px) {
+            .counter-value { font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>プロセカ周回ツール</header>
+
+<nav id="tab-nav">
+    <button class="active" onclick="showTab('calc')">実効値計算</button>
+    <button onclick="showTab('counter')">周回カウンター</button>
+    <button onclick="showTab('history')">履歴</button>
+</nav>
+
+<div class="container">
+    <!-- 計算タブ -->
+    <div id="tab-calc" class="tab-content active">
+        <div class="card">
+            <h2>マルチ実効値計算</h2>
+            <div class="input-group">
+                <label>リーダースキル値 (%)</label>
+                <input type="number" id="leader" placeholder="例: 130" value="130">
+            </div>
+            <div class="input-group">
+                <label>サブ1 (%)</label>
+                <input type="number" class="sub-skill" placeholder="例: 110" value="110">
+            </div>
+            <div class="input-group">
+                <label>サブ2 (%)</label>
+                <input type="number" class="sub-skill" placeholder="例: 110" value="110">
+            </div>
+            <div class="input-group">
+                <label>サブ3 (%)</label>
+                <input type="number" class="sub-skill" placeholder="例: 110" value="110">
+            </div>
+            <div class="input-group">
+                <label>サブ4 (%)</label>
+                <input type="number" class="sub-skill" placeholder="例: 110" value="110">
+            </div>
+            <button class="btn btn-primary" onclick="calculate()">計算する</button>
+            
+            <div class="result-display" id="calc-result" style="display:none;">
+                <div style="font-size: 0.9rem; color: #666;">マルチスコアアップ値</div>
+                <div class="result-value" id="result-val">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- カウンタータブ -->
+    <div id="tab-counter" class="tab-content">
+        <div class="card counter-box">
+            <h2>周回カウンター</h2>
+            <div id="setup-view">
+                <div class="input-group">
+                    <label>周回したい回数を入力</label>
+                    <input type="number" id="total-laps" placeholder="例: 10" value="10">
+                </div>
+                <button class="btn btn-primary" onclick="startGrind()">スタート！</button>
+            </div>
+
+            <div id="grind-view" style="display:none;">
+                <div class="message-box" id="grind-message"></div>
+                <div style="font-size: 0.9rem; color: #666;">残り回数</div>
+                <div class="counter-value" id="remaining-val">0</div>
+                <button class="btn btn-mint" onclick="decrement()">1回終了</button>
+                <button class="btn btn-danger" onclick="resetCounter()" style="background:#bbb;">リセット</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 履歴タブ -->
+    <div id="tab-history" class="tab-content">
+        <div class="card">
+            <h2>周回履歴</h2>
+            <div id="history-container">
+                <div class="empty-state">履歴がありません</div>
+            </div>
+            <button id="clear-history-btn" class="btn btn-danger" onclick="clearHistory()" style="display:none;">履歴を削除</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 状態管理
+    let state = {
+        remaining: 0,
+        history: JSON.parse(localStorage.getItem('proseka_history') || '[]'),
+        isGrinding: false
+    };
+
+    // 初期化
+    window.onload = () => {
+        const savedRemaining = localStorage.getItem('proseka_remaining');
+        if (savedRemaining !== null && savedRemaining > 0) {
+            state.remaining = parseInt(savedRemaining);
+            state.isGrinding = true;
+            updateCounterUI();
+        }
+        renderHistory();
+        
+        // PWA Service Worker 登録
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js');
+        }
+    };
+
+    // タブ切り替え
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('#tab-nav button').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // 計算ロジック
+    function calculate() {
+        const leader = parseFloat(document.getElementById('leader').value) || 0;
+        const subs = Array.from(document.querySelectorAll('.sub-skill'))
+            .map(input => parseFloat(input.value) || 0);
+        
+        const subTotal = subs.reduce((a, b) => a + b, 0);
+        const result = leader + (subTotal * 0.2);
+        
+        const resultDisplay = document.getElementById('calc-result');
+        const resultVal = document.getElementById('result-val');
+        
+        resultVal.innerText = result.toFixed(1) + '%';
+        resultDisplay.style.display = 'block';
+    }
+
+    // カウンターロジック
+    function startGrind() {
+        const total = parseInt(document.getElementById('total-laps').value) || 0;
+        if (total <= 0) return;
+
+        state.remaining = total;
+        state.isGrinding = true;
+        localStorage.setItem('proseka_remaining', state.remaining);
+        updateCounterUI();
+    }
+
+    function decrement() {
+        if (state.remaining <= 0) return;
+        
+        state.remaining--;
+        localStorage.setItem('proseka_remaining', state.remaining);
+        
+        if (state.remaining === 0) {
+            saveToHistory();
+            localStorage.removeItem('proseka_remaining');
+        }
+        
+        updateCounterUI();
+    }
+
+    function resetCounter() {
+        if (confirm('リセットしてもよろしいですか？')) {
+            state.remaining = 0;
+            state.isGrinding = false;
+            localStorage.removeItem('proseka_remaining');
+            updateCounterUI();
+        }
+    }
+
+    function updateCounterUI() {
+        const setupView = document.getElementById('setup-view');
+        const grindView = document.getElementById('grind-view');
+        const remainingVal = document.getElementById('remaining-val');
+        const messageBox = document.getElementById('grind-message');
+
+        if (state.isGrinding) {
+            setupView.style.display = 'none';
+            grindView.style.display = 'block';
+            remainingVal.innerText = state.remaining;
+
+            if (state.remaining === 1) {
+                messageBox.innerText = '次でラスト！おつさきスタンプ打とう！';
+            } else if (state.remaining === 0) {
+                messageBox.innerText = '周回お疲れさま！';
+            } else {
+                messageBox.innerText = '';
+            }
+        } else {
+            setupView.style.display = 'block';
+            grindView.style.display = 'none';
+        }
+    }
+
+    // 履歴管理
+    function saveToHistory() {
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        
+        state.history.unshift({
+            date: dateStr,
+            message: '周回終了'
+        });
+        
+        localStorage.setItem('proseka_history', JSON.stringify(state.history));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('history-container');
+        const clearBtn = document.getElementById('clear-history-btn');
+        
+        if (state.history.length === 0) {
+            container.innerHTML = '<div class="empty-state">履歴がありません</div>';
+            clearBtn.style.display = 'none';
+            return;
+        }
+
+        let html = '<ul class="history-list">';
+        state.history.forEach(item => {
+            html += `
+                <li class="history-item">
+                    <span>${item.date}</span>
+                    <span style="color:var(--primary); font-weight:bold;">${item.message}</span>
+                </li>
+            `;
+        });
+        html += '</ul>';
+        
+        container.innerHTML = html;
+        clearBtn.style.display = 'block';
+    }
+
+    function clearHistory() {
+        if (confirm('履歴を全て削除しますか？')) {
+            state.history = [];
+            localStorage.setItem('proseka_history', '[]');
+            renderHistory();
+        }
+    }
+</script>
+
+</body>
+</html>
